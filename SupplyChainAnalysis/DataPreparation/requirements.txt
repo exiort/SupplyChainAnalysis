@@ -1,2 +1,7 @@
 sec-edgar-downloader
 edgartools
+unstructured
+langchain-text-splitters
+chromadb
+sentence-transformers
+

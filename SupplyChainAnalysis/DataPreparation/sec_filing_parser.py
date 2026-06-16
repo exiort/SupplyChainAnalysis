@@ -76,7 +76,7 @@ def sqlite_preparation(db_path: str) -> sqlite3.Connection:
 
         CREATE TABLE IF NOT EXISTS sections (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            filing_id   INTEGER,
+            filing_id   INTEGER NOT NULL,
 
             item_key    TEXT NOT NULL,
             text        TEXT NOT NULL
