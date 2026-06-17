@@ -1,76 +1,58 @@
+import time
+from datetime import timedelta
+
 from typing import List, Dict
 from sec_edgar_downloader._Downloader import Downloader
 
 
 
-def preprocess() -> Dict[str, List[str]]: 
-    print("################################")
-    print("          Companies")
-    print("################################")
-    
-    companies:Dict[str, List[str]] = {}
-    
-    while True:
-        print("Companies: ", end="")
-        for cik, fillings in companies.items():
-            print(f"{cik}:{fillings}", end=" ") 
+COMPANIES:Dict[str, List[str]] = {
+    "0000866374" : ["10-K", "10-Q", "8-K"],
+    "0000898293" : ["10-K", "10-Q", "8-K"]
+}
+
+COMPANY_NAME:str = "Izmir Institute of Technology"
+EMAIL_ADDRESS:str = "bugrahanimal@std.iyte.edu.tr"
+
+
+
+def downloader() -> None:
+    dl = Downloader(company_name=COMPANY_NAME, email_address=EMAIL_ADDRESS)
+
+    for company, filings in COMPANIES.items():
+        print(f"Company: {company}")
+        for filing in filings:
+            print(f"    Filing: {filing} ", end="")
+            dl.get(form=filing, ticker_or_cik=company)
+            print("DONE")
         print()
-
-        cik:str = input("Company CIK Number: ")
-        
-        if len(cik) == 0:
-            print()
-            break
-       
-        if cik.isnumeric():
-            if cik not in companies:
-                forms:List[str] = []
-                while True:
-                    form = input("Asked Filling: ")
-                    
-                    if len(form) == 0:
-                        break
-                
-                    forms.append(form)
-    
-                companies[cik] = forms 
-
-        print()
-
-    return companies 
-
-
-def downloader(companies:Dict[str, List[str]]) -> None:
-    print("################################") 
-    print("       SEC API MetaData")
-    print("################################") 
-
-    company_name = input("Company Name: ")
-    email_address = input("Email Address: ")
-
-    dl = Downloader(company_name=company_name, email_address=email_address)
-
-    print()
-    for item in companies.items():
-        for form in item[1]:
-            cik = item[0]
-            print(f"Downloading Company:{cik} Fillling:{form}")
-            dl.get(form=form, ticker_or_cik=cik)
-            print("Completed", end="\n\n")
 
 
 def main():
-    print("################################")
-    print("    SEC Filling Downloader")
-    print("################################")
+    start:float = time.time()
+
+    print("################################################################")
+    print("SEC Filling Downloader".center(64))
+    print("################################################################")
     print()
 
-    companies:Dict[str, List[str]] = preprocess()
-    downloader(companies)
+    print("Started with Configurations:")
+    print(f"    CompanyName: {COMPANY_NAME}")
+    print(f"    EmailAdress: {EMAIL_ADDRESS}")
+    print("    Companies:")
+    for company, filings in COMPANIES.items():
+        print(f"       {company}: {', '.join(filings)}")
+    print()
 
-    print("################################")
-    print("SEC Filling Downloader Completed")
-    print("################################")
+    downloader()
+    
+    end:float = time.time()
+    elapsed = timedelta(seconds=end-start)
+
+    print("################################################################")
+    print("SEC Filling Downloader Completed".center(64))
+    print(f"Time Elapsed: {elapsed}".center(64))
+    print("################################################################")
 
 
 if __name__ == "__main__":

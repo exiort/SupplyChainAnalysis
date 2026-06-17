@@ -14,13 +14,13 @@ from chromadb.types import Metadata
 
 
 
-CHROMA_PATH:str = "chroma_db"
+CHROMA_PATH:str = "chroma-db"
 RAG_COLLECTION:str = "rag_chunks"
 EMBEDDING_MODEL:str = "BAAI/bge-large-en-v1.5"
 RAG_CHUNK_SIZE:int = 1600
 RAG_CHUNK_OVERLAP:int = 240
 
-SQLITE_PATH:str = "output.db"
+SQLITE_PATH:str = "sec-filings.db"
 NO_RAG_CHUNK_SIZE:int = 6000
 NO_RAG_OVERLAP:int = 400
 
@@ -31,7 +31,7 @@ SQLITE_CONNECTION.execute("PRAGMA journal_mode=WAL;")
 
 CHROMADB_COLLECTION:chromadb.Collection = chromadb.PersistentClient(path=CHROMA_PATH).get_or_create_collection(
     name = RAG_COLLECTION,
-    embedding_function = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL), #type: ignore[reportArgumentType]
+    embedding_function = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL, device="cuda"), #type: ignore[reportArgumentType]
     metadata = {"hnsw:space" : "cosine"}
     
 )
@@ -231,13 +231,13 @@ def preprocess() -> None:
     
         print()
 
+    filings_cursor.close()
+    sections_cursor.close()
+    cursor.close()
     SQLITE_CONNECTION.close()
 
 
 def main():
-    verify_sqlite()
-    prepare_sqlite()
-
     start:float = time.time()
 
     print("################################################################")
@@ -255,16 +255,20 @@ def main():
     print(f"    NO_RAG_CHUNK_SIZE: {NO_RAG_CHUNK_SIZE}")
     print(f"    NO_RAG_OVERLAP: {NO_RAG_OVERLAP}")
     print()
+
+    verify_sqlite()
+    prepare_sqlite()
     preprocess()
     
     end:float = time.time()
     elapsed = timedelta(seconds=end-start)
 
     print("################################################################")
-    print("SEC Section Indexer DONE".center(64))
+    print("SEC Section Indexer COMPLETED".center(64))
     print(f"Time Elapsed: {elapsed}".center(64))
     print("################################################################")
 
 
 if __name__ == "__main__":
     main()
+
