@@ -13,17 +13,18 @@ from .prompts import GRAPH_SYSTEM_PROMPT, GRAPH_USER_PROMPT_TEMPLATE
 
 
 GRAPH_EMBEDDING_MODEL:str = "dell-research-harvard/lt-wikidata-comp-en"
-GRAPH_COSINE_SIM_THRESHOLD_HIGH:float = 0.93
+GRAPH_COSINE_SIM_THRESHOLD_HIGH:float = 0.90
 GRAPH_COSINE_SIM_THRESHOLD_LOW:float = 0.55
 
-GRAPH_REPO_ID:str = "unsloth/Qwen3-1.7B-GGUF"
-GRAPH_FILENAME:str = "Qwen3-1.7B-Q4_K_M.gguf" 
+GRAPH_REPO_ID:str = "unsloth/Qwen3.5-2B-GGUF"
+GRAPH_FILENAME:str = "Qwen3.5-2B-Q4_K_M.gguf" 
 GRAPH_N_CTX:int = 1024
 GRAPH_N_GPU_LAYERS:int = 0
 GRAPH_OFFLOAD_KQV:bool = False
 GRAPH_OP_OFFLOAD:bool = False
 GRAPH_USE_MMAP:bool = True 
-GRAPH_TEMPERATURE:float = 0.0
+GRAPH_TEMPERATURE:float = 0.7
+GRAPH_PRESENCE_PENALTY:float = 1.5
 GRAPH_VERBOSE:bool = False 
 
 GRAPH_MAX_ALIASES_SHOWN:int = 5
@@ -220,7 +221,8 @@ class GraphManager:
                     "type": "json_object",
                     "schema": JudgeResult.model_json_schema()
                 },
-                temperature=GRAPH_TEMPERATURE
+                temperature=GRAPH_TEMPERATURE,
+                presence_penalty=GRAPH_PRESENCE_PENALTY
             ))
 
             message_content = raw_response["choices"][0]["message"]["content"]
@@ -249,7 +251,7 @@ class GraphManager:
         ret:Optional[Tuple[float, uuid.UUID, str]] = self._graph.vector_manager.search_similar(entity_vector)
         
         if ret is None:
-            print("No Node was existed. New Node Created")
+            print(f"ENTITY_NAME: {entity_name}. No Node exists. New Node Created")
             return self._create_node(entity_name, entity_vector)
 
         score, guessed_uuid, guessed_name = ret
@@ -270,7 +272,8 @@ class GraphManager:
 
         elif score > GRAPH_COSINE_SIM_THRESHOLD_LOW:
             print(f"LOW_THRESHOLD < SCORE < HIGH_THRESHOLD, {GRAPH_COSINE_SIM_THRESHOLD_LOW} < {score} < {GRAPH_COSINE_SIM_THRESHOLD_HIGH}")
-            print("Judge Opinion Requred")
+            print("Judge Opinion Required")
+            print()
 
             guessed_node:Node = self._graph.unsaved_nodes[guessed_uuid] if guessed_uuid in self._graph.unsaved_nodes else self._graph.saved_nodes[guessed_uuid]
 
@@ -308,11 +311,11 @@ class GraphManager:
         source_entity_vector:torch.Tensor = self._embedder.encode(source_entity_name, convert_to_tensor=True)
         target_entity_vector:torch.Tensor = self._embedder.encode(target_entity_name, convert_to_tensor=True)
 
-        print("****************************************************************")
+        print("#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*")
         source_entity_uuid:uuid.UUID = self._find_or_create_node(source_entity_name, source_entity_vector)     
-        print("****************************************************************")
+        print("#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*")
         target_entity_uuid:uuid.UUID = self._find_or_create_node(target_entity_name, target_entity_vector)
-        print("****************************************************************")
+        print("#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*")
 
         self._create_edge(
             source_entity_uuid,

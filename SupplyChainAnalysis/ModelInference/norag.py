@@ -111,10 +111,11 @@ while True:
     print("-  --  --  --  --  --  --  --  --  --  --  --  --  --  --  --  -")
     print()
 
+    raw_response:Optional[CreateChatCompletionResponse] = None
     try:
         print("Model Infering: ", end="")
         
-        raw_response:CreateChatCompletionResponse = cast(CreateChatCompletionResponse, llm.create_chat_completion(
+        raw_response = cast(CreateChatCompletionResponse, llm.create_chat_completion(
             messages = [
                 {"role": "system", "content": NORAG_SYSTEM_PROMPT},
                 {"role": "user", "content": NORAG_USER_PROMPT_TEMPLATE.format(company=data["company"], text=data["text"])}
@@ -143,12 +144,16 @@ while True:
         print()
 
         print(f"REASONING: {response.reasoning}")
+        print()
+
         for idx, relation in enumerate(response.extracted_relations):
+            print("****************************************************************")
             print(f"Relation {idx+1}/{relation_count}:")
             print(f"    SourceEntityName: {filing[3]}")
             print(f"    TargetEntityName: {relation.target_entity_name}")
             print(f"    RelationType: {relation.relation_type}")
             print(f"    ExactQuote: {relation.exact_quote}")
+            print()
 
             graph_manager.add_entity(
                 source_entity_name=filing[3],
@@ -159,7 +164,8 @@ while True:
                 section_id=section[0],
                 filing_id=filing[0]
             )
-
+            print("****************************************************************")
+            print()
 
     except Exception as e: 
             print("MODEL COULD NOT SUCCEED!")
