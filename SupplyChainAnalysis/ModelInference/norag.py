@@ -4,15 +4,15 @@ import time
 from datetime import timedelta
 import json
 
-from utilities.norag_utils import NORAG
-from utilities.prompts import NORAG_SYSTEM_PROMPT, NORAG_USER_PROMPT_TEMPLATE
-from utilities.schemas import Relations
-from utilities.graph import GraphManager, Graph
+from utilities.providers.norag_utils import NORAGUtils
+from utilities.builders.llm.prompts import LLM_SYSTEM_PROMPT, LLM_USER_PROMPT_TEMPLATE
+from utilities.builders.llm.schemas import Relations
+from utilities.builders.llm.graph import GraphManager
 
 
 start:float = time.time()
 print("################################################################")
-print("NO RAG Inferance Model".center(64))
+print("NO RAG LLM Inferance Model".center(64))
 print("################################################################")
 print("")
 
@@ -50,18 +50,12 @@ print("----------------------------------------------------------------")
 print()
 
 print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-norag_utils:NORAG = NORAG()
-possible_recovery:Optional[Graph] = norag_utils.initialize()
+norag_utils:NORAGUtils = NORAGUtils()
+norag_utils.initialize()
 
-if possible_recovery is None:
-    print("Model Starting with Fresh Setup")
+graph_manager:GraphManager = GraphManager()
 
-else:
-    print("Model Starting from a Recovery")
-
-graph_manager:GraphManager = GraphManager(possible_recovery)
-
-chunk_idx, chunk_count, section_count, filing_count = norag_utils.input_db_status()
+chunk_idx, chunk_count, section_count, filing_count = norag_utils.provider_status()
 
 print()
 print("Initialization Parameters:")
@@ -78,25 +72,24 @@ print()
 flush_idx:int = 1
 
 while True:
-    chunk_idx, chunk_count, section_count, filing_count = norag_utils.input_db_status()
+    chunk_idx, chunk_count, section_count, filing_count = norag_utils.provider_status()
 
     fetched_documents:Optional[Tuple[Any, Any, Any]] = norag_utils.fetch_chunk()
 
     if fetched_documents is None:
         break
 
+    checkpoint:float = time.time()
+    elapsed:timedelta = timedelta(seconds = checkpoint - start)
     print("----------------------------------------------------------------")
     print(f"{chunk_idx}/{chunk_count} - {flush_idx}/{FLUSH_COUNT} - {section_count} - {filing_count}".center(64))
+    print(f"Elapsed Time: {elapsed}".center(64))
     print()
 
     chunk, section, filing = fetched_documents
 
-    data:Dict[str, str|int] = {
+    data:Dict[str, str] = {
         "company": filing[3],
-        "form_type": filing[5],
-        "item_key": section[2],
-        "section_id":section[0],
-        "chunk_id": chunk[0],
         "text": chunk[3]
     }
     
@@ -117,8 +110,8 @@ while True:
         
         raw_response = cast(CreateChatCompletionResponse, llm.create_chat_completion(
             messages = [
-                {"role": "system", "content": NORAG_SYSTEM_PROMPT},
-                {"role": "user", "content": NORAG_USER_PROMPT_TEMPLATE.format(company=data["company"], text=data["text"])}
+                {"role": "system", "content": LLM_SYSTEM_PROMPT},
+                {"role": "user", "content": LLM_USER_PROMPT_TEMPLATE.format(company=data["company"], text=data["text"])}
             ],
             response_format={
                 "type": "json_object",
@@ -177,14 +170,12 @@ while True:
 
 
     if flush_idx == FLUSH_COUNT:
-        norag_utils.flush_graph(graph_manager.get_graph())
+        graph_manager.flush()
         flush_idx = 0
 
     flush_idx += 1
 
-
-norag_utils.flush_graph(graph_manager.get_graph())
-norag_utils.remove_lock()
+graph_manager.flush()
 
 print("----------------------------------------------------------------")
 

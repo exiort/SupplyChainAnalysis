@@ -1,6 +1,7 @@
-from typing import List
-from pydantic import BaseModel, Field
 from enum import Enum
+from pydantic import BaseModel, Field
+from typing import List
+
 
 
 class RELATION_TYPE(str, Enum):
@@ -17,10 +18,4 @@ class Relation(BaseModel):
 class Relations(BaseModel):
     reasoning:str = Field(min_length=2)
     extracted_relations: List[Relation] = Field()
-
-
-
-class JudgeResult(BaseModel):
-    reasoning: str = Field(min_length=2)
-    is_same: bool = Field()
 
