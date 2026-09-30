@@ -8,18 +8,18 @@ from typing import Optional, Dict, Tuple, List
 
 
 CHROMA_PATH:str = "chroma-db"
-COLLECTION_NAME:str = "rag_chunks"
+COLLECTION_NAME:str = "rag_documents"
 EMBEDDING_MODEL:str = "BAAI/bge-large-en-v1.5"
 
-QUERY_THRESHOLD:float = 0.62
+QUERY_THRESHOLD:float = 0.459
 N_RESULTS:int = 500
 RESULTS_STEP_SIZE:int = 250
 MAX_N_RESULTS:int = 2000
 QUERIES:List[str] = [
-    "Our largest customers include the following named companies.",
-    "customers that accounted for a significant percentage of net revenue",
-    "We purchase components and materials from these named suppliers.",
-    "our key suppliers, component vendors, and single-source suppliers"
+    "video game console, computer, or vehicle manufactured by a named company",
+    "the manufacturer of this product model, aircraft, ship, or hardware",
+    "products, software, and hardware produced by this company",
+    "the company manufactures the following named models and product lines",
 ]
 
 
@@ -27,9 +27,9 @@ class RAGUtils:
     _client:ClientAPI
     _collection:chromadb.Collection
 
-    _chosen_chunks:Dict[str, Tuple[Metadata, Document]]
+    _chosen_documents:Dict[str, Tuple[Metadata, Document]]
     _chosen_keys:List[str]
-    _crr_chunk_idx:int
+    _crr_document_idx:int
 
     _is_initialized:bool
 
@@ -47,9 +47,9 @@ class RAGUtils:
             embedding_function=embedding_func #type:ignore
         )
 
-        self._chosen_chunks = {}
+        self._chosen_documents = {}
         self._chosen_keys = []
-        self._crr_chunk_idx = 0
+        self._crr_document_idx = 0
 
         self._is_initialized = False
         
@@ -86,7 +86,7 @@ class RAGUtils:
         return queries 
 
     
-    def _choose_chunks(
+    def _choose_documents(
         self,
         queries:List[chromadb.QueryResult]
     ) -> None:
@@ -108,16 +108,14 @@ class RAGUtils:
             for q_id, doc, meta, dist in zip(ids, docs, metas, dists):
                 sim:float = 1 - dist
                 if sim >= QUERY_THRESHOLD:
-                    doc = doc.split("]\n\n", 1)[1]
-
-                    self._chosen_chunks[q_id] = (meta, doc)
+                    self._chosen_documents[q_id] = (meta, doc)
         
-        self._chosen_keys = list(self._chosen_chunks.keys())
+        self._chosen_keys = list(self._chosen_documents.keys())
 
 
     def initialize(self) -> None:
         queries:List[chromadb.QueryResult] = self._query()
-        self._choose_chunks(queries)
+        self._choose_documents(queries)
 
         self._is_initialized = True
 
@@ -126,22 +124,20 @@ class RAGUtils:
         if not self._is_initialized:    
             raise Exception("Class is not Initialized. Use initialize() method before any function call")
         
-        return self._crr_chunk_idx, len(self._chosen_keys)
+        return self._crr_document_idx, len(self._chosen_keys)
         
 
-    def fetch_chunk(self) -> Optional[Tuple[str, Metadata, Document]]:
+    def fetch_document(self) -> Optional[Tuple[str, Metadata, Document]]:
         if not self._is_initialized:
             raise Exception("Class is not Initialized. Use initialize() method before any function call")
 
-        if self._crr_chunk_idx >= len(self._chosen_keys):
+        if self._crr_document_idx >= len(self._chosen_keys):
             return None
     
-        key:str = self._chosen_keys[self._crr_chunk_idx]
-        chunk:Tuple[Metadata, Document] = self._chosen_chunks[key]
+        key:str = self._chosen_keys[self._crr_document_idx]
+        document:Tuple[Metadata, Document] = self._chosen_documents[key]
 
-        self._crr_chunk_idx += 1
+        self._crr_document_idx += 1
 
-        return key, *chunk
+        return key, *document
         
-
-

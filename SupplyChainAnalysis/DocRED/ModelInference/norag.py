@@ -1,5 +1,5 @@
 from llama_cpp import  CreateChatCompletionResponse, Llama
-from typing import Optional, Dict, Tuple, Any, cast
+from typing import Optional, Any, cast
 import time
 from datetime import timedelta
 import json
@@ -18,11 +18,11 @@ print("")
 
 REPO_ID:str = "unsloth/Qwen3.5-4B-GGUF"
 FILENAME:str = "Qwen3.5-4B-Q4_K_M.gguf"
-N_CTX:int = 4096
+N_CTX:int = 4096 * 2 
 N_GPU_LAYERS:int = -1
 TEMPERATURE:float = 0.7
 PRESENCE_PENALTY:float = 1.5
-VERBOSE:bool = False
+VERBOSE:bool = False 
 
 FLUSH_COUNT:int = 50
 
@@ -55,14 +55,12 @@ norag_utils.initialize()
 
 graph_manager:GraphManager = GraphManager()
 
-chunk_idx, chunk_count, section_count, filing_count = norag_utils.provider_status()
+document_idx, document_count = norag_utils.provider_status()
 
 print()
 print("Initialization Parameters:")
-print(f"    Chunk Index: {chunk_idx}")
-print(f"    Number of Chunks: {chunk_count}")
-print(f"    Number of Sections: {section_count}")
-print(f"    Number of Filings: {filing_count}")
+print(f"    Document Index: {document_idx}")
+print(f"    Number of Documents: {document_count}")
 print(f"    Flush Batch Size: {FLUSH_COUNT}")
 
 print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
@@ -71,47 +69,38 @@ print()
 
 flush_idx:int = 1
 
+
 while True:
-    chunk_idx, chunk_count, section_count, filing_count = norag_utils.provider_status()
+    document_idx, document_count = norag_utils.provider_status()
+    document:Optional[Any] = norag_utils.fetch_document()
 
-    fetched_documents:Optional[Tuple[Any, Any, Any]] = norag_utils.fetch_chunk()
-
-    if fetched_documents is None:
+    if document is None:
         break
 
     checkpoint:float = time.time()
     elapsed:timedelta = timedelta(seconds = checkpoint - start)
     print("----------------------------------------------------------------")
-    print(f"{chunk_idx}/{chunk_count} - {flush_idx}/{FLUSH_COUNT} - {section_count} - {filing_count}".center(64))
+    print(f"{document_idx}/{document_count} - {flush_idx}/{FLUSH_COUNT}".center(64))
     print(f"Elapsed Time: {elapsed}".center(64))
     print()
 
-    chunk, section, filing = fetched_documents
-
-    data:Dict[str, str] = {
-        "company": filing[3],
-        "text": chunk[3]
-    }
-    
     print("Fetched Chunk:")
-    print(f"    Company: {filing[3]}")
-    print(f"    FormType: {filing[5]}")
-    print(f"    ItemKey: {section[2]}")
-    print(f"    FilingID: {filing[0]}")
-    print(f"    SectionID: {section[0]}")
-    print(f"    ChunkID: {chunk[0]}")
-    print(f"    Text: {chunk[3][:150]}...")
+    print(f"    DocumentId: {document[0]}")
+    print(f"    Title: {document[1]}")
+    print(f"    Split: {document[2]}")
+    print(f"    Text: {document[3][:150]}...")
     print("-  --  --  --  --  --  --  --  --  --  --  --  --  --  --  --  -")
     print()
 
     raw_response:Optional[CreateChatCompletionResponse] = None
     try:
         print("Model Infering: ", end="")
-        
+    
+        llm.reset()
         raw_response = cast(CreateChatCompletionResponse, llm.create_chat_completion(
             messages = [
                 {"role": "system", "content": LLM_SYSTEM_PROMPT},
-                {"role": "user", "content": LLM_USER_PROMPT_TEMPLATE.format(company=data["company"], text=data["text"])}
+                {"role": "user", "content": LLM_USER_PROMPT_TEMPLATE.format(text=document[3])}
             ],
             response_format={
                 "type": "json_object",
@@ -142,20 +131,18 @@ while True:
         for idx, relation in enumerate(response.extracted_relations):
             print("****************************************************************")
             print(f"Relation {idx+1}/{relation_count}:")
-            print(f"    SourceEntityName: {filing[3]}")
+            print(f"    SourceEntityName: {relation.source_entity_name}")
             print(f"    TargetEntityName: {relation.target_entity_name}")
             print(f"    RelationType: {relation.relation_type}")
             print(f"    ExactQuote: {relation.exact_quote}")
             print()
 
             graph_manager.add_entity(
-                source_entity_name=filing[3],
+                source_entity_name=relation.source_entity_name,
                 target_entity_name=relation.target_entity_name,
                 relation_type=relation.relation_type,
                 exact_quote=relation.exact_quote,
-                chunk_id=chunk[0],
-                section_id=section[0],
-                filing_id=filing[0]
+                document_id=document[0]
             )
             print("****************************************************************")
             print()
@@ -174,6 +161,9 @@ while True:
         flush_idx = 0
 
     flush_idx += 1
+
+    graph_manager.reset()
+
 
 graph_manager.flush()
 

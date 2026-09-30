@@ -5,12 +5,13 @@ from typing import List
 
 
 class RELATION_TYPE(str, Enum):
-    SUPPLIER = "SUPPLIER"
-    CUSTOMER = "CUSTOMER"
+    P176 = "ProductMadeBy"
+    P1056 = "CompanyMakes"
 
 
 class Relation(BaseModel):
-    exact_quote:str = Field(min_length=2)  
+    exact_quote:str = Field(min_length=2)
+    source_entity_name:str = Field(min_length=2)
     target_entity_name:str = Field(min_length=2) 
     relation_type:RELATION_TYPE = Field()
   

@@ -67,6 +67,12 @@ class AliasVectorManager:
         return score, self.uuids[idx], self.names[idx]
 
 
+    def reset(self) -> None:
+        self.uuids.clear()
+        self.names.clear()
+        self.matrix = torch.empty((0, 768))
+
+
 class EntityResolver:
     _alias_vector_manager:AliasVectorManager
 
@@ -99,6 +105,8 @@ class EntityResolver:
         raw_response:Optional[CreateChatCompletionResponse] = None
 
         try:
+            self._llama.reset()
+
             raw_response = cast(CreateChatCompletionResponse, self._llama.create_chat_completion(
                 messages = [
                     {"role": "system", "content": JUDGE_SYSTEM_PROMPT},
@@ -178,7 +186,7 @@ class EntityResolver:
             return entity_vector, None
         
 
-        
-
+    def reset(self) -> None: 
+        self._alias_vector_manager.reset()
 
 

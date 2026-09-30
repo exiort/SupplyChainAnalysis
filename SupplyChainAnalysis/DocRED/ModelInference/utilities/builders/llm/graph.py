@@ -21,10 +21,7 @@ class Edge:
     relation_type: RELATION_TYPE
     exact_quote: str
   
-    chunk_id: int
-    section_id: int
-    filing_id: int
-    
+    document_id:int    
 
 @dataclass
 class Node:
@@ -83,9 +80,7 @@ class GraphManager:
                 relation_type        STRING NOT NULL,
                 exact_quote          STRING NOT NULL,
             
-                chunk_id             INTEGER NOT NULL,
-                section_id           INTEGER NOT NULL,
-                filing_id            INTEGER NOT NULL
+                document_id             INTEGER NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS nodes (
@@ -111,9 +106,10 @@ class GraphManager:
     def _create_node(
         self,
         entity_name:str,
-        entity_vector:torch.Tensor
+        entity_vector:torch.Tensor,
+        document_id:int
     ) -> uuid.UUID:
-        entity_uuid:uuid.UUID = uuid.uuid5(uuid.NAMESPACE_DNS, entity_name)
+        entity_uuid:uuid.UUID = uuid.uuid5(uuid.NAMESPACE_DNS, f"{entity_name}:{document_id}")
         
         node:Node = Node(entity_uuid)
         node.add_alias(entity_name, entity_vector)
@@ -154,9 +150,7 @@ class GraphManager:
         target_entity_uuid:uuid.UUID,
         relation_type:RELATION_TYPE,
         exact_quote:str,
-        chunk_id:int,
-        section_id:int,
-        filing_id:int
+        document_id:int
     ) -> None:
         self._graph.edges.append(
             Edge(
@@ -164,9 +158,7 @@ class GraphManager:
                 target_entity_uuid=target_entity_uuid,
                 relation_type=relation_type,
                 exact_quote=exact_quote,
-                chunk_id=chunk_id,
-                section_id=section_id,
-                filing_id=filing_id
+                document_id=document_id
             )
         )
         
@@ -177,9 +169,7 @@ class GraphManager:
         target_entity_name:str,
         relation_type:RELATION_TYPE,
         exact_quote:str,
-        chunk_id:int,
-        section_id:int,
-        filing_id:int
+        document_id:int
     ) -> None:
         if source_entity_name == target_entity_name:
             return
@@ -191,7 +181,8 @@ class GraphManager:
         if resolved_entity is None:
             source_entity_uuid:uuid.UUID = self._create_node(
                 source_entity_name,
-                source_entity_vector
+                source_entity_vector,
+                document_id
             )
         else:
             source_entity_uuid, resolved_name = resolved_entity
@@ -210,7 +201,8 @@ class GraphManager:
         if resolved_entity is None:
             target_entity_uuid:uuid.UUID = self._create_node(
                 target_entity_name,
-                target_entity_vector
+                target_entity_vector,
+                document_id
             )
         else:
             target_entity_uuid, resolved_name = resolved_entity
@@ -221,15 +213,15 @@ class GraphManager:
                     target_entity_vector
                 )
 
-
+        if source_entity_uuid == target_entity_uuid:
+            return
+        
         self._create_edge(
             source_entity_uuid,
             target_entity_uuid,
             relation_type,
             exact_quote,
-            chunk_id,
-            section_id,
-            filing_id
+            document_id
         )
     
 
@@ -243,20 +235,16 @@ class GraphManager:
                     target_entity_uuid,
                     relation_type,
                     exact_quote,
-                    chunk_id,
-                    section_id,
-                    filing_id
+                    document_id
                 )
-                VALUES(?, ?, ?, ?, ?, ?, ?);
+                VALUES(?, ?, ?, ?, ?);
             """,
                 (
                     str(edge.source_entity_uuid),
                     str(edge.target_entity_uuid),
                     edge.relation_type.name,
                     edge.exact_quote,
-                    edge.chunk_id,
-                    edge.section_id,
-                    edge.filing_id,
+                    edge.document_id
                 )
             )
 
@@ -302,3 +290,6 @@ class GraphManager:
         cursor.close()
         self._connection.commit()
 
+
+    def reset(self) -> None:
+        self._entity_resolver.reset()
