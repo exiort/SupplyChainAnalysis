@@ -1,2 +1,4 @@
+matplotlib
 chromadb
 sentence_transformers
+cairosvg 

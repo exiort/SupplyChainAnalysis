@@ -4,10 +4,10 @@ from typing import Optional, Tuple, Any
 
 
 
-INPUT_SQLITE_PATH:str = "sec-filings.db"
+INPUT_SQLITE_PATH:str = "sec.db"
 
 
-class NORAGUtils:
+class EEUtils:
     _connection:sqlite3.Connection
 
     _chunk_cursor:sqlite3.Cursor

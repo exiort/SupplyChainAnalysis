@@ -4,7 +4,7 @@ import time
 from datetime import timedelta
 import json
 
-from utilities.providers.norag_utils import NORAGUtils
+from utilities.providers.ee_utils import EEUtils
 from utilities.builders.llm.prompts import LLM_SYSTEM_PROMPT, LLM_USER_PROMPT_TEMPLATE
 from utilities.builders.llm.schemas import Relations
 from utilities.builders.llm.graph import GraphManager
@@ -12,7 +12,7 @@ from utilities.builders.llm.graph import GraphManager
 
 start:float = time.time()
 print("################################################################")
-print("NO RAG LLM Inferance Model".center(64))
+print("EE LLM Inferance Model".center(64))
 print("################################################################")
 print("")
 
@@ -50,12 +50,12 @@ print("----------------------------------------------------------------")
 print()
 
 print("++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++")
-norag_utils:NORAGUtils = NORAGUtils()
-norag_utils.initialize()
+ee_utils:EEUtils = EEUtils()
+ee_utils.initialize()
 
 graph_manager:GraphManager = GraphManager()
 
-chunk_idx, chunk_count, section_count, filing_count = norag_utils.provider_status()
+chunk_idx, chunk_count, section_count, filing_count = ee_utils.provider_status()
 
 print()
 print("Initialization Parameters:")
@@ -72,9 +72,9 @@ print()
 flush_idx:int = 1
 
 while True:
-    chunk_idx, chunk_count, section_count, filing_count = norag_utils.provider_status()
+    chunk_idx, chunk_count, section_count, filing_count = ee_utils.provider_status()
 
-    fetched_documents:Optional[Tuple[Any, Any, Any]] = norag_utils.fetch_chunk()
+    fetched_documents:Optional[Tuple[Any, Any, Any]] = ee_utils.fetch_chunk()
 
     if fetched_documents is None:
         break
@@ -184,7 +184,7 @@ end:float = time.time()
 elapsed:timedelta = timedelta(seconds=end-start)
 
 print("################################################################")
-print("NO RAG Inferance Model COMPLETED".center(64))
+print("EE Inferance Model COMPLETED".center(64))
 print(f"Time Elapsed: {elapsed}".center(64))
 print("################################################################")
 

@@ -4,19 +4,19 @@ from typing import Optional, Tuple, Any
 
 
 
-INPUT_SQLITE_PATH:str = "docred_dev200.db"
+INPUT_SQLITE_PATH:str = "fire.db"
 
 
-class NORAGUtils:
+class EEUtils:
     _connection:sqlite3.Connection
 
     _cursor:sqlite3.Cursor
 
     _is_initialized:bool 
 
-    _crr_document_idx:int
+    _crr_instance_idx:int
         
-    _document_count:int
+    _instance_count:int
 
 
     def __init__(self) -> None:
@@ -36,27 +36,27 @@ class NORAGUtils:
     def _fetch_input_db_status(self) -> None:
         cursor:sqlite3.Cursor = self._connection.cursor()
 
-        cursor.execute("SELECT COUNT(*) FROM documents;")
-        document_count:int = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM instances;")
+        instance_count:int = cursor.fetchone()[0]
 
         cursor.close()
 
-        if document_count < 1:
+        if instance_count < 1:
             raise Exception(
                 "There must be positive number of document!\n"
-                f"Found: {document_count}"
+                f"Found: {instance_count}"
             )
 
-        self._document_count = document_count
+        self._instance_count = instance_count
 
        
     def initialize(self) -> None:
         self._fetch_input_db_status()
-        self._crr_document_idx = 1
+        self._crr_instance_idx = 1
 
         self._cursor.execute(
-            "SELECT * FROM documents WHERE id >= ? ORDER BY id ASC;",
-            (self._crr_document_idx,)
+            "SELECT * FROM instances WHERE id >= ? ORDER BY id ASC;",
+            (self._crr_instance_idx,)
         )
         
         self._is_initialized = True
@@ -66,24 +66,24 @@ class NORAGUtils:
         if not self._is_initialized:
             raise Exception("Class is not Initialized. Use 'initialized()' method before any function call.")
 
-        return self._crr_document_idx, self._document_count
+        return self._crr_instance_idx, self._instance_count
      
             
-    def fetch_document(self) -> Optional[Any]:
+    def fetch_instance(self) -> Optional[Any]:
         if not self._is_initialized:
             raise Exception("Class is not Initialized. Use 'initialized()' method before any function call.")
         
-        if self._crr_document_idx > self._document_count:
+        if self._crr_instance_idx > self._instance_count:
             return None
 
-        document:Any = self._cursor.fetchone()
-        self._crr_document_idx += 1
+        instance:Any = self._cursor.fetchone()
+        self._crr_instance_idx += 1
     
-        if document is None:
+        if instance is None:
             raise Exception(
                 "Document should not be None. Further Analysis Required\n"
-                f"Values: {self._crr_document_idx}, {self._document_count}"
+                f"Values: {self._crr_instance_idx}, {self._instance_count}"
             )
         
-        return document 
+        return instance 
     

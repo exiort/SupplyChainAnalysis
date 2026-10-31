@@ -7,7 +7,7 @@ from typing import Optional, Dict, Tuple, List
 
 
 
-CHROMA_PATH:str = "chroma-db"
+CHROMA_PATH:str = "sec-chroma-db"
 COLLECTION_NAME:str = "rag_chunks"
 EMBEDDING_MODEL:str = "BAAI/bge-large-en-v1.5"
 
@@ -23,7 +23,7 @@ QUERIES:List[str] = [
 ]
 
 
-class RAGUtils:
+class RAEUtils:
     _client:ClientAPI
     _collection:chromadb.Collection
 
@@ -143,5 +143,3 @@ class RAGUtils:
 
         return key, *chunk
         
-
-

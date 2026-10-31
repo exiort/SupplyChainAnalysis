@@ -3,12 +3,12 @@ import sys
 
 
 
-FILINGS_DB:str = "sec-filings.db"
-INFERENCED_DB:str = "inferenced.db"
-NODES_OUT:str = "nodes.parquet"
-EDGES_OUT:str = "edges.parquet"
-NODES_OUT_CSV:str = "nodes.csv"
-EDGES_OUT_CSV:str = "edges.csv"
+FILINGS_DB:str = ""      #"sec-filings.db"
+INFERENCED_DB:str = ""   #"inferenced.db"
+NODES_OUT:str = ""       #"nodes.parquet"
+EDGES_OUT:str = ""       #"edges.parquet"
+NODES_OUT_CSV:str = ""   #"nodes.csv"
+EDGES_OUT_CSV:str = ""   #"edges.csv"
 
 NODES_SQL:str = f"""
 COPY (

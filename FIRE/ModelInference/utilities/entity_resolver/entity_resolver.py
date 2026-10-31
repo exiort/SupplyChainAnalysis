@@ -13,8 +13,7 @@ from .prompts import JUDGE_SYSTEM_PROMPT, JUDGE_USER_PROMPT_TEMPLATE
 
 
 RESOLVER_EMBEDDING_MODEL:str = "dell-research-harvard/lt-wikidata-comp-en"
-RESOLVER_COSINE_SIM_THRESHOLD_HIGH:float = 0.90
-RESOLVER_COSINE_SIM_THRESHOLD_LOW:float = 0.55
+RESOLVER_COSINE_SIM_THRESHOLD_HIGH:float = 0.999
 
 REVOLVER_JUDGE_REPO_ID:str = "unsloth/Qwen3.5-2B-GGUF"
 RESOLVER_JUDGE_FILENAME:str = "Qwen3.5-2B-Q4_K_M.gguf" 
@@ -174,15 +173,8 @@ class EntityResolver:
             print(f"> ThresholdHigh ({RESOLVER_COSINE_SIM_THRESHOLD_HIGH})")
             return entity_vector, (most_sim_uuid, most_sim_name)
 
-        elif score > RESOLVER_COSINE_SIM_THRESHOLD_LOW:
-            print(f"< ThresholdHigh ({RESOLVER_COSINE_SIM_THRESHOLD_HIGH}), >ThresholdLow ({RESOLVER_COSINE_SIM_THRESHOLD_LOW})")
-            if self._llm_as_judge(entity_name, most_sim_name):
-                return entity_vector, (most_sim_uuid, most_sim_name)
-
-            return entity_vector, None
-
         else:
-            print(f"< ThresholdLow ({RESOLVER_COSINE_SIM_THRESHOLD_LOW})")
+            print(f"< ThresholdLow ({RESOLVER_COSINE_SIM_THRESHOLD_HIGH})")
             return entity_vector, None
         
 
