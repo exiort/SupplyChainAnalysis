@@ -7,29 +7,30 @@ from typing import Optional, Dict, Tuple, List
 
 
 
-CHROMA_PATH:str = "chroma-db"
-COLLECTION_NAME:str = "rag_documents"
+CHROMA_PATH:str = "fire-chroma-db"
+COLLECTION_NAME:str = "rag_instances"
 EMBEDDING_MODEL:str = "BAAI/bge-large-en-v1.5"
 
-QUERY_THRESHOLD:float = 0.459
+QUERY_THRESHOLD:float = 0.56363
 N_RESULTS:int = 500
 RESULTS_STEP_SIZE:int = 250
 MAX_N_RESULTS:int = 2000
 QUERIES:List[str] = [
-    "video game console, computer, or vehicle manufactured by a named company",
-    "the manufacturer of this product model, aircraft, ship, or hardware",
-    "products, software, and hardware produced by this company",
-    "the company manufactures the following named models and product lines",
-]
+    "the company completed the acquisition of another company",
+    "company to buy rival company for billions of dollars",
+    "the company sold its subsidiary to another company",
+    "acquired the business from its parent company",
+    "the company was acquired by another company"
+] 
 
 
-class RAGUtils:
+class RAEUtils:
     _client:ClientAPI
     _collection:chromadb.Collection
 
-    _chosen_documents:Dict[str, Tuple[Metadata, Document]]
+    _chosen_instances:Dict[str, Tuple[Metadata, Document]]
     _chosen_keys:List[str]
-    _crr_document_idx:int
+    _crr_instance_idx:int
 
     _is_initialized:bool
 
@@ -47,9 +48,9 @@ class RAGUtils:
             embedding_function=embedding_func #type:ignore
         )
 
-        self._chosen_documents = {}
+        self._chosen_instances = {}
         self._chosen_keys = []
-        self._crr_document_idx = 0
+        self._crr_instance_idx = 0
 
         self._is_initialized = False
         
@@ -86,7 +87,7 @@ class RAGUtils:
         return queries 
 
     
-    def _choose_documents(
+    def _choose_instances(
         self,
         queries:List[chromadb.QueryResult]
     ) -> None:
@@ -108,14 +109,14 @@ class RAGUtils:
             for q_id, doc, meta, dist in zip(ids, docs, metas, dists):
                 sim:float = 1 - dist
                 if sim >= QUERY_THRESHOLD:
-                    self._chosen_documents[q_id] = (meta, doc)
+                    self._chosen_instances[q_id] = (meta, doc)
         
-        self._chosen_keys = list(self._chosen_documents.keys())
+        self._chosen_keys = list(self._chosen_instances.keys())
 
 
     def initialize(self) -> None:
         queries:List[chromadb.QueryResult] = self._query()
-        self._choose_documents(queries)
+        self._choose_instances(queries)
 
         self._is_initialized = True
 
@@ -124,20 +125,20 @@ class RAGUtils:
         if not self._is_initialized:    
             raise Exception("Class is not Initialized. Use initialize() method before any function call")
         
-        return self._crr_document_idx, len(self._chosen_keys)
+        return self._crr_instance_idx, len(self._chosen_keys)
         
 
-    def fetch_document(self) -> Optional[Tuple[str, Metadata, Document]]:
+    def fetch_instance(self) -> Optional[Tuple[str, Metadata, Document]]:
         if not self._is_initialized:
             raise Exception("Class is not Initialized. Use initialize() method before any function call")
 
-        if self._crr_document_idx >= len(self._chosen_keys):
+        if self._crr_instance_idx >= len(self._chosen_keys):
             return None
     
-        key:str = self._chosen_keys[self._crr_document_idx]
-        document:Tuple[Metadata, Document] = self._chosen_documents[key]
+        key:str = self._chosen_keys[self._crr_instance_idx]
+        instance:Tuple[Metadata, Document] = self._chosen_instances[key]
 
-        self._crr_document_idx += 1
+        self._crr_instance_idx += 1
 
-        return key, *document
+        return key, *instance
         

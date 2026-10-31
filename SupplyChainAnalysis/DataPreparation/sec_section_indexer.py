@@ -14,13 +14,13 @@ from chromadb.types import Metadata
 
 
 
-CHROMA_PATH:str = "chroma-db"
-RAG_COLLECTION:str = "rag_chunks"
+CHROMA_PATH:str = ""      #"sec-chroma-db"
+RAG_COLLECTION:str = ""   #"rag_chunks"
 EMBEDDING_MODEL:str = "BAAI/bge-large-en-v1.5"
 RAG_CHUNK_SIZE:int = 1600
 RAG_CHUNK_OVERLAP:int = 240
 
-SQLITE_PATH:str = "sec-filings.db"
+SQLITE_PATH:str = ""      #"sec.db"
 NO_RAG_CHUNK_SIZE:int = 6000
 NO_RAG_OVERLAP:int = 400
 

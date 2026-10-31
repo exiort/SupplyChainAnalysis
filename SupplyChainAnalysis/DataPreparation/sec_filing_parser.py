@@ -11,8 +11,8 @@ from edgar.sgml import FilingSGML
 
 
 
-FILINGS_BASE_PATH:str = "sec-edgar-filings"
-SQLITE_PATH:str = "sec-filings.db"
+FILINGS_BASE_PATH:str = ""    #"sec-edgar-filings"
+SQLITE_PATH:str = ""          #"sec.db"
 
 
 

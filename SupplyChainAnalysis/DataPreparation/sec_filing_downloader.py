@@ -11,8 +11,8 @@ COMPANIES:Dict[str, List[str]] = {
     "0000898293" : ["10-K", "10-Q", "8-K"]
 }
 
-COMPANY_NAME:str = "Izmir Institute of Technology"
-EMAIL_ADDRESS:str = "bugrahanimal@std.iyte.edu.tr"
+COMPANY_NAME:str = ""
+EMAIL_ADDRESS:str = ""
 
 
 

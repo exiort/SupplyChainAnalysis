@@ -5,8 +5,8 @@ from typing import List
 
 
 class RELATION_TYPE(str, Enum):
-    P176 = "ProductMadeBy"
-    P1056 = "CompanyMakes"
+    ActionBuy = "ActionBuy"
+    ActionSell = "ActionSell"
 
 
 class Relation(BaseModel):

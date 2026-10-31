@@ -21,7 +21,7 @@ class Edge:
     relation_type: RELATION_TYPE
     exact_quote: str
   
-    document_id:int    
+    instance_id:int    
 
 @dataclass
 class Node:
@@ -80,22 +80,22 @@ class GraphManager:
                 relation_type        STRING NOT NULL,
                 exact_quote          STRING NOT NULL,
             
-                document_id             INTEGER NOT NULL
+                instance_id          INTEGER NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS nodes (
-                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
 
-                node_uuid       STRING NOT NULL
+                node_uuid   STRING NOT NULL
             );
 
 
             CREATE TABLE IF NOT EXISTS node_aliases (
-                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
 
-                node_uuid       STRING NOT NULL,
-                name            STRING NOT NULL,
-                vector          BYTES NOT NULL
+                node_uuid   STRING NOT NULL,
+                name        STRING NOT NULL,
+                vector      BYTES NOT NULL
             );
         """)
  
@@ -150,7 +150,7 @@ class GraphManager:
         target_entity_uuid:uuid.UUID,
         relation_type:RELATION_TYPE,
         exact_quote:str,
-        document_id:int
+        instance_id:int
     ) -> None:
         self._graph.edges.append(
             Edge(
@@ -158,7 +158,7 @@ class GraphManager:
                 target_entity_uuid=target_entity_uuid,
                 relation_type=relation_type,
                 exact_quote=exact_quote,
-                document_id=document_id
+                instance_id=instance_id
             )
         )
         
@@ -169,7 +169,7 @@ class GraphManager:
         target_entity_name:str,
         relation_type:RELATION_TYPE,
         exact_quote:str,
-        document_id:int
+        instance_id:int
     ) -> None:
         if source_entity_name == target_entity_name:
             return
@@ -182,7 +182,7 @@ class GraphManager:
             source_entity_uuid:uuid.UUID = self._create_node(
                 source_entity_name,
                 source_entity_vector,
-                document_id
+                instance_id
             )
         else:
             source_entity_uuid, resolved_name = resolved_entity
@@ -202,7 +202,7 @@ class GraphManager:
             target_entity_uuid:uuid.UUID = self._create_node(
                 target_entity_name,
                 target_entity_vector,
-                document_id
+                instance_id
             )
         else:
             target_entity_uuid, resolved_name = resolved_entity
@@ -221,7 +221,7 @@ class GraphManager:
             target_entity_uuid,
             relation_type,
             exact_quote,
-            document_id
+            instance_id
         )
     
 
@@ -235,7 +235,7 @@ class GraphManager:
                     target_entity_uuid,
                     relation_type,
                     exact_quote,
-                    document_id
+                    instance_id
                 )
                 VALUES(?, ?, ?, ?, ?);
             """,
@@ -244,7 +244,7 @@ class GraphManager:
                     str(edge.target_entity_uuid),
                     edge.relation_type.name,
                     edge.exact_quote,
-                    edge.document_id
+                    edge.instance_id
                 )
             )
 
@@ -293,3 +293,4 @@ class GraphManager:
 
     def reset(self) -> None:
         self._entity_resolver.reset()
+
