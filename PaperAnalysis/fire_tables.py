@@ -27,14 +27,14 @@ SPERT_F1_TEST_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/fire/sp
 
 # Inference logs in chronological order; a later log overrides an earlier one for the same instance.
 QWEN_LOGS:Dict[str, List[str]] = {
-    "EE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/main/ee/norag.txt",
-           "/home/exiort/Works/SupplyChainAnalysis/Results/fire/main/ee/norag_continue.txt"],
-    "RAE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/main/rae/rag.txt"],
+    "EE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/main/ee/ee.txt",
+           "/home/exiort/Works/SupplyChainAnalysis/Results/fire/main/ee/ee_cont.txt"],
+    "RAE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/main/rae/rae.txt"],
 }
 LLAMA_LOGS:Dict[str, List[str]] = {
-    "EE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/llama/ee/norag.txt",
-           "/home/exiort/Works/SupplyChainAnalysis/Results/fire/llama/ee/norag_continue.txt"],
-    "RAE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/llama/rae/rag.txt"],
+    "EE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/llama/ee/ee.txt",
+           "/home/exiort/Works/SupplyChainAnalysis/Results/fire/llama/ee/ee_cont.txt"],
+    "RAE": ["/home/exiort/Works/SupplyChainAnalysis/Results/fire/llama/rae/rae.txt"],
 }
 
 OUTPUT_DIR:str = "tables"
@@ -80,7 +80,7 @@ TYPE_LABEL:Dict[str, str] = {
     "wrong_endpoint_type": "Endpoint is not a company",
     "reversed": "Direction reversed",
     "role_swap": "Buyer and seller swapped",
-    "buyer_seller": "Buyer linked to seller of another deal",
+    "buyer_seller": "Buyer paired with seller of the same deal",
     "duplicate": "Duplicate of a correct prediction",
     "all_correctable": "Direction or role swapped",
     "empty_sample": "No relation produced for the sentence",
@@ -535,7 +535,7 @@ def table_inference_runs() -> None:
             body.append([model, arm, style.count(int(context)), style.count(len(statuses)), style.count(len(skipped)),
                          style.count(in_test), f"{statistics.median(durations):.1f}"])
             print(f"  {model} {arm}: skipped {sorted(skipped)}")
-    header = [["Model", "Arm", style.stack("Context", "window"), "Sentences", style.stack("Skipped (context", "overflow)"),
+    header = [["Model", "Arm", style.stack("Context", "window"), "Sentences", style.stack("Skipped (unparsable", "output)"),
                style.stack("Skipped", "in test"), style.stack("Median seconds", "per sentence")]]
     style.write_table(os.path.join(OUTPUT_DIR, "fire_inference_runs.tex"), style.tabular("llrrrrr", header, body), SOURCE)
 

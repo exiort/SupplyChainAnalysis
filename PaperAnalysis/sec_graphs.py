@@ -21,7 +21,7 @@ import style
 # INPUTS (frozen; opened read only)
 # ============================================================
 
-SEC_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/golden/sec-filings.db"
+SEC_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/golden/sec.db"
 EE_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/ee/ee.db"
 RAE_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/rae/rae.db"
 

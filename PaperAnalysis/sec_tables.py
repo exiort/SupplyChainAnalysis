@@ -13,12 +13,12 @@ import style
 # INPUTS (frozen; opened read only)
 # ============================================================
 
-SEC_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/golden/sec-filings.db"
+SEC_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/golden/sec.db"
 EE_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/ee/ee.db"
 RAE_DB_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/rae/rae.db"
 RAE_CHROMA_SQLITE_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/golden/sec-chroma-db/chroma.sqlite3"
-EE_LOG_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/ee/norag.txt"
-RAE_LOG_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/rae/rag.txt"
+EE_LOG_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/ee/ee.txt"
+RAE_LOG_PATH:str = "/home/exiort/Works/SupplyChainAnalysis/Results/sec/rae/rae.txt"
 
 OUTPUT_DIR:str = "tables"
 
