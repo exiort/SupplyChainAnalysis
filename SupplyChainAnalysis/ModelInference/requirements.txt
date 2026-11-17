@@ -1,5 +1,7 @@
-llama-cpp-python
-huggingface-hub
-chromadb
-sentence-transformers
-instructor
+llama-cpp-python==0.3.32
+huggingface-hub==1.33.0
+chromadb==1.5.9
+sentence-transformers==6.2.0
+numpy==2.5.4
+pydantic==2.14.1
+torch==2.14.1

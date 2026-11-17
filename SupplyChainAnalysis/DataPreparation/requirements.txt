@@ -1,7 +1,6 @@
-sec-edgar-downloader
-edgartools
-unstructured
-langchain-text-splitters
-chromadb
-sentence-transformers
-
+sec-edgar-downloader==5.1.0
+edgartools==5.35.1
+unstructured==0.23.0
+langchain-text-splitters==1.1.2
+chromadb==1.5.9
+sentence-transformers==6.2.0
