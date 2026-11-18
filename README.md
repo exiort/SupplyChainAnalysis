@@ -45,3 +45,7 @@ If you use this code, please cite:
 ```
 [CITATION]
 ```
+
+## License
+
+The code is released under the Apache License 2.0 (see `LICENSE`). The data archived on Zenodo are released under CC BY 4.0.
