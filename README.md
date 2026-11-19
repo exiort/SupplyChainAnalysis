@@ -36,7 +36,7 @@ Each script is configured through the global variables at its top: input and out
 
 ## Data
 
-[DATA AVAILABILITY]
+The data, model outputs and evaluation results are archived on Zenodo: https://doi.org/10.5281/zenodo.24369384
 
 ## Citation
 
