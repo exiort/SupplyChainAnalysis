@@ -1,6 +1,6 @@
 # SupplyChainAnalysis
 
-Code for the paper **Mapping supplier and customer networks from SEC filings with a small open language model** ([PAPER LINK / DOI]).
+Code for the paper **Mapping supplier and customer networks from SEC filings with a small open language model** (under review).
 
 EGSM (Evidence-Grounded Supply chain Mapping) extracts customer and supplier relations from public filings with a small open language model, keeps the sentence that states each relation and merges company names into a graph. The repository contains the pipeline applied to SEC filings, its validation on the FIRE benchmark, and the scripts that produce the tables and figures of the paper.
 
@@ -40,11 +40,13 @@ The data, model outputs and evaluation results are archived on Zenodo: https://d
 
 ## Citation
 
-If you use this code, please cite:
+If you use this code or the data, please cite the data archive:
 
 ```
-[CITATION]
+İmal, B., İnan, E., & Öztürk, C. (2026). Data for: Mapping supplier and customer networks from SEC filings with a small open language model (Version 1.0) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.24369384
 ```
+
+The citation of the paper will be added once it is published.
 
 ## License
 
